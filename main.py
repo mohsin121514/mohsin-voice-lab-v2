@@ -1,7 +1,10 @@
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+
+from app.voice_engine import voice_engine
 
 app = FastAPI(
     title="MOHSIN VOICE LAB V2",
@@ -21,16 +24,14 @@ app.add_middleware(
 class VoiceRequest(BaseModel):
     text: str = Field(min_length=1, max_length=10000)
     language: str = "English"
-    voice: str = "Default"
-    speed: float = Field(default=1.0, ge=0.5, le=2.0)
+    voice: str = "Ryan"
 
 
 @app.get("/")
 def home():
     return {
         "project": "MOHSIN VOICE LAB V2",
-        "status": "online",
-        "message": "Professional AI Voice Platform"
+        "status": "online"
     }
 
 
@@ -43,14 +44,27 @@ def health():
 def voices():
     return {
         "languages": ["English", "Russian"],
-        "engine_status": "not_connected",
-        "message": "AI voice engine integration is pending."
+        "engine": voice_engine.get_status()
     }
 
 
 @app.post("/generate")
 def generate_voice(request: VoiceRequest):
-    raise HTTPException(
-        status_code=503,
-        detail="AI voice engine is not connected yet."
-    )
+    try:
+        audio_path = voice_engine.generate(
+            text=request.text,
+            language=request.language,
+            voice=request.voice
+        )
+
+        return FileResponse(
+            audio_path,
+            media_type="audio/wav",
+            filename="mohsin_voice.wav"
+        )
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    except Exception as error:
+        raise HTTPException(status_code=503, detail=str(error))
