@@ -1,16 +1,50 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const generateBtn = document.getElementById("generateBtn");
-    const voiceText = document.getElementById("voiceText");
+const API_URL = window.MOHSIN_API_URL || "";
 
-    generateBtn.addEventListener("click", () => {
-        alert("Voice generation engine is not connected yet.");
-    });
+const textInput = document.getElementById("textInput");
+const generateButton = document.getElementById("generateButton");
+const languageSelect = document.getElementById("languageSelect");
+const voiceSelect = document.getElementById("voiceSelect");
+const audioPlayer = document.getElementById("audioPlayer");
 
-    voiceText.addEventListener("input", () => {
-        const maxLength = 10000;
+generateButton.addEventListener("click", async () => {
+    const text = textInput.value.trim();
 
-        if (voiceText.value.length > maxLength) {
-            voiceText.value = voiceText.value.slice(0, maxLength);
+    if (!text) {
+        alert("Please enter text first.");
+        return;
+    }
+
+    generateButton.disabled = true;
+    generateButton.textContent = "Generating...";
+
+    try {
+        const response = await fetch(`${API_URL}/generate`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                text: text,
+                language: languageSelect.value,
+                voice: voiceSelect.value
+            })
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.detail || "Voice generation failed.");
         }
-    });
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+
+        audioPlayer.src = audioUrl;
+        await audioPlayer.play();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    } finally {
+        generateButton.disabled = false;
+        generateButton.textContent = "Generate Voice";
+    }
 });
