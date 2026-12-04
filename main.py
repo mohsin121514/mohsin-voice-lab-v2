@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -31,7 +30,8 @@ class VoiceRequest(BaseModel):
 def home():
     return {
         "project": "MOHSIN VOICE LAB V2",
-        "status": "online"
+        "status": "online",
+        "version": "2.0.0"
     }
 
 
@@ -44,12 +44,26 @@ def health():
 def voices():
     return {
         "languages": ["English", "Russian"],
+        "available_voices": ["Ryan", "Aiden"],
         "engine": voice_engine.get_status()
     }
 
 
 @app.post("/generate")
 def generate_voice(request: VoiceRequest):
+
+    if request.language not in ["English", "Russian"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported language"
+        )
+
+    if request.voice not in ["Ryan", "Aiden"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported voice"
+        )
+
     try:
         audio_path = voice_engine.generate(
             text=request.text,
@@ -66,5 +80,8 @@ def generate_voice(request: VoiceRequest):
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
-    except Exception as error:
-        raise HTTPException(status_code=503, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Voice generation is temporarily unavailable."
+        )
