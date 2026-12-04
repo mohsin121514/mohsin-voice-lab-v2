@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -12,7 +13,7 @@ body {
 }
 
 .topbar {
-    height: 75px;
+    min-height: 75px;
     padding: 0 7%;
     display: flex;
     justify-content: space-between;
@@ -157,12 +158,30 @@ button {
     padding: 16px;
     border: none;
     border-radius: 10px;
-    background: #7464d9;
+    background: linear-gradient(135deg, #7464d9, #9b70f5);
     color: white;
     font-size: 15px;
     font-weight: bold;
-    cursor: not-allowed;
-    opacity: 0.75;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px #7464d955;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+    transform: none;
+}
+
+#audioPlayer {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    border-radius: 10px;
 }
 
 .note {
