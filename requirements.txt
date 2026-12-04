@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn[standard]
 python-multipart
@@ -6,3 +5,4 @@ pydantic-settings
 pydantic
 numpy
 soundfile
+qwen-tts
